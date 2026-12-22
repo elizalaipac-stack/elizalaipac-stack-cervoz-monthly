@@ -128,18 +128,17 @@ P['多媒體廣告']=subs('多媒體廣告分頁',[['廣告群組',`<h2>廣告�
 ${D.devc.length?`<h2>各國 × 裝置明細</h2>${table('',[CAMP,['裝置',r=>esc(r.dev)]],['imp','clk','ctr','cpc','cost'],D.devc)}`:''}`]]:[])]);
 // budget
 const cell=(l,v)=>`<td data-l="${l}">${v}</td>`;
-const GRID=['關鍵字廣告','多媒體廣告','LinkedIn','廣告總花費','含服含稅','廣告預算','累計廣告餘額'];
+const GRID=['關鍵字廣告','多媒體廣告','廣告總花費','含服含稅','廣告預算','累計廣告餘額'];
 const plain=(heads,rows,free)=>{const own=heads.slice(1),grid=!free&&own.every(h=>GRID.includes(h)),cols=grid?GRID:own;
  return `<table class="g ${grid?'bg':'g1'}"><thead><tr><th class="t">${heads[0]}</th>${cols.map(h=>`<th>${own.includes(h)?h:''}</th>`).join('')}</tr></thead><tbody>${rows.map(([r,c])=>`<tr class="${c||''}"><td class="t">${r[0]}</td>${cols.map(h=>own.includes(h)?cell(h,r[own.indexOf(h)+1]):'<td class="none"></td>').join('')}</tr>`).join('')}</tbody></table>`};
 const mo=v=>v==null||v===''?'':money(v);
 const years=[...new Set(D.months.map(m=>m.y))].reverse();
-const li=y=>D.months.some(m=>m.y===y&&m.li);
-const yearT=y=>{const ms=D.months.filter(m=>m.y===y),L=li(y),h=['廣告走期','關鍵字廣告','多媒體廣告',...(L?['LinkedIn']:[]),'廣告總花費','含服含稅','廣告預算','累計廣告餘額'];
- return plain(h,ms.map(m=>[[esc(m.m.replace(/^\d+年/,''))+(m.note?`<small>${esc(m.note)}</small>`:''),mo(m.sem),mo(m.gdn),...(L?[mo(m.li)]:[]),mo(m.tot),mo(m.tax),mo(m.bud),mo(m.bal)]]))};
+const yearT=y=>{const ms=D.months.filter(m=>m.y===y),h=['廣告走期','關鍵字廣告','多媒體廣告','廣告總花費','含服含稅','廣告預算','累計廣告餘額'];
+ return plain(h,ms.map(m=>[[esc(m.m.replace(/^\d+年/,''))+(m.note?`<small>${esc(m.note)}</small>`:''),mo(m.sem),mo(m.gdn),mo(m.tot),mo(m.tax),mo(m.bud),mo(m.bal)]]))};
 // invoices by year: only the latest year is open
 const byYear=(rows,yr,draw)=>[...new Set(rows.map(yr))].sort((a,b)=>b-a).map((y,i)=>i?`<details><summary>${y} 年</summary>${draw(rows.filter(r=>yr(r)===y))}</details>`:draw(rows.filter(r=>yr(r)===y),true)).join('');
-const conT=(cs,latest)=>plain(['合約編號','關鍵字廣告','多媒體廣告','LinkedIn','含服含稅','備註'],[...cs.map(c=>[[esc(String(c[1]).trim()),mo(c[2]),mo(c[3]),mo(c[4]),mo(c[5]),esc(String(c[6]||'').replace(/^\*/,''))]]),...(latest?[[['全部合約總計',...D.ctot.map(mo),''],'tot']]:[])],true);
-const invT=vs=>plain(['發票廣告走期','期數','發票金額','付款狀態'],[...vs].reverse().map(v=>[[esc(v[1]),v[0],mo(v[2]),esc(v[3])]]));
+const conT=(cs,latest)=>plain(['合約編號','關鍵字廣告','多媒體廣告','含服含稅','備註'],[...cs.map(c=>[[esc(String(c[1]).trim()),mo(c[2]),mo(c[3]),mo(c[5]),esc(String(c[6]||'').replace(/^\*/,''))]]),...(latest?[[['全部合約總計',...[0,1,3].map(i=>mo(D.ctot[i])),''],'tot']]:[])],true);
+const invT=vs=>plain(['期數','發票廣告走期','發票金額','付款狀態'],[...vs].reverse().map(v=>[[v[0],esc(v[1]),mo(v[2]),esc(v[3])]]));
 P['預算花費']=`<div class="two"><div><h2>合約費用明細</h2>${conT(D.contracts.slice(-2).reverse(),true)}<details><summary>過去年份合約</summary>${conT(D.contracts.slice(0,-2).reverse())}</details>
 <h2>發票明細</h2><p class="hint">共 ${D.inv.length} 期，已開立 ${money(D.invtot)}</p>${byYear(D.inv,v=>+String(v[1]).slice(0,4),invT)}</div><div><h2>常態廣告明細</h2>${years.map((y,i)=>i?`<details><summary>${y} 年</summary>${yearT(y)}</details>`:yearT(y)).join('')}</div></div>`;
 const nav=document.querySelector('.tabs'),main=document.querySelector('main');
